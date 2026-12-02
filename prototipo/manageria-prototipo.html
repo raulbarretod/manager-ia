@@ -1,0 +1,605 @@
+<title>ManagerIA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: relatório em coluna de leitura no topo, depois a janela do programa simulada em tamanho real */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --surface-2:#eef1f6; --fg:#16202e; --muted:#5b6778;
+  --line:#d9dee7; --accent:#0e6bbf; --accent-soft:#e1eefa; --ok:#1d7f4e; --warn:#b26a00; --danger:#b3261e;
+  --bar2:#5aa2e0; --bar3:#9cc6ec;
+  --display:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171e28; --surface-2:#1e2733; --fg:#e6ebf2; --muted:#98a4b5;
+  --line:#2c3644; --accent:#5aa9f0; --accent-soft:#1b3047; --ok:#4cc38a; --warn:#e6a23c; --danger:#f2726a;
+  --bar2:#3b7fc0; --bar3:#2a5a88; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171e28; --surface-2:#1e2733; --fg:#e6ebf2; --muted:#98a4b5;
+  --line:#2c3644; --accent:#5aa9f0; --accent-soft:#1b3047; --ok:#4cc38a; --warn:#e6a23c; --danger:#f2726a;
+  --bar2:#3b7fc0; --bar3:#2a5a88; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:40px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2.2rem;font-weight:700}
+h2{font-size:1.4rem;font-weight:600}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lead{color:var(--muted);max-width:68ch}
+header{display:grid;gap:10px}
+.report{display:grid;gap:18px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.mod{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:grid;gap:8px;align-content:start;min-width:0}
+.mod ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.mod li{color:var(--fg)}
+.mod .tag{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.notes{background:var(--accent-soft);border-radius:8px;padding:16px 18px;display:grid;gap:6px}
+.notes ul{margin:0;padding-left:18px;display:grid;gap:4px}
+code{font-family:var(--mono);font-size:.85em;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+
+/* janela simulada */
+.demo{display:grid;gap:12px}
+.demo-note{color:var(--muted);font-size:.88rem}
+.win{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 12px 40px rgba(10,30,60,.12)}
+.titlebar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:.82rem}
+.titlebar .name{display:flex;gap:8px;align-items:center;font-weight:600}
+.logo{width:18px;height:18px;border-radius:4px;background:var(--accent);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:.7rem;font-weight:700}
+.wbtns{display:flex;gap:14px;color:var(--muted);font-family:var(--mono)}
+.app{display:grid;grid-template-columns:200px 1fr;min-height:520px}
+nav.side{border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:2px;background:var(--surface)}
+nav.side button{all:unset;cursor:pointer;padding:9px 12px;border-radius:6px;font-size:.9rem;color:var(--fg);display:flex;gap:10px;align-items:center}
+nav.side button:hover{background:var(--surface-2)}
+nav.side button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+nav.side button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.side .host{margin-top:auto;padding:10px 12px;font-size:.75rem;color:var(--muted);border-top:1px solid var(--line)}
+.pane{padding:20px 22px;display:grid;gap:16px;align-content:start;min-width:0}
+.pane-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.btn{font:inherit;font-size:.88rem;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:8px;min-width:0}
+.card h3{font-size:.95rem;display:flex;justify-content:space-between;align-items:baseline}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.86rem}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.meter{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--accent)}
+.meter.hi span{background:var(--warn)}
+.slots{display:flex;gap:6px}
+.slot{flex:1;height:26px;border-radius:4px;border:1px dashed var(--line);font-size:.7rem;display:grid;place-items:center;color:var(--muted);font-family:var(--mono)}
+.slot.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.pill{font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted);font-weight:500;white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)}
+/* check all */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,220px) 1fr 80px;gap:12px;align-items:center;font-size:.85rem}
+.bar .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:.8rem}
+.bar .track{height:16px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent)}
+.bar .sz{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.scan{font-size:.85rem;color:var(--muted)}
+.progress{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.seg{display:flex;gap:4px}
+.seg button{font:inherit;font-size:.8rem;padding:5px 10px;border-radius:5px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+/* cleaning */
+.opts{display:grid;gap:2px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 14px;background:var(--surface)}
+.opt+.opt{border-top:1px solid var(--line)}
+.opt .d{font-size:.78rem;color:var(--muted)}
+.opt .s{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--muted);text-align:right}
+.opt input{width:16px;height:16px;accent-color:var(--accent)}
+.opt.caution .d{color:var(--warn)}
+.sumbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;background:var(--surface-2);border-radius:8px}
+.sumbar strong{font-variant-numeric:tabular-nums;font-size:1.05rem}
+.users{display:grid;gap:6px}
+.urow{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;font-size:.86rem;padding:8px 12px;border:1px solid var(--line);border-radius:6px}
+.urow.locked{background:var(--surface-2);color:var(--muted)}
+.confirm{border:1px solid var(--danger);border-radius:8px;padding:14px;display:grid;gap:10px}
+.confirm p{font-size:.88rem}
+.log{font-family:var(--mono);font-size:.78rem;background:var(--surface-2);border-radius:6px;padding:12px;white-space:pre-wrap;color:var(--fg);max-height:220px;overflow:auto}
+.ok-t{color:var(--ok)}
+@media (max-width:720px){
+  .app{grid-template-columns:1fr}
+  nav.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav.side .host{display:none}
+  nav.side button{white-space:nowrap}
+  .bar{grid-template-columns:minmax(0,1fr) 70px;}
+  .bar .track{grid-column:1/-1;grid-row:2}
+  .urow{grid-template-columns:auto 1fr auto}
+  .urow .sz2{display:none}
+}
+@media (prefers-reduced-motion:reduce){.progress span{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Manager IA · Proposta do programa</span>
+    <h1>ManagerIA</h1>
+    <p class="lead">Programa para Windows que a equipe abre na máquina do cliente para ver o hardware, achar o que ocupa o disco, liberar espaço e criar o usuário de suporte. Abaixo está o que cada parte faz e, em seguida, uma interface de teste que você pode clicar. Nenhuma ação é real nesta página e os dados são de exemplo.</p>
+  </header>
+
+  <section class="report">
+    <h2>O que o programa vai fazer</h2>
+    <div class="mods">
+      <div class="mod">
+        <span class="tag">Aba 1</span>
+        <h3>Informações da máquina</h3>
+        <ul>
+          <li><b>Usuário:</b> usuário do Windows logado e a conta Microsoft / Microsoft 365 conectada (e-mail e tipo de conta).</li>
+          <li><b>CPU:</b> modelo completo e ano de lançamento (tabela interna de modelos Intel e AMD).</li>
+          <li><b>Memória RAM:</b> total, em uso, velocidade em MHz, slots totais e slots ocupados.</li>
+          <li><b>Placa-mãe:</b> fabricante e modelo completo.</li>
+          <li><b>Armazenamento:</b> modelo de cada disco, capacidade total e espaço livre.</li>
+        </ul>
+      </div>
+      <div class="mod">
+        <span class="tag">Aba 2</span>
+        <h3>Check All</h3>
+        <ul>
+          <li>Varre o disco inteiro e soma o tamanho de cada pasta.</li>
+          <li>Mostra um gráfico das pastas que mais ocupam e das que menos ocupam.</li>
+          <li>Permite clicar numa pasta para ver o que tem dentro.</li>
+        </ul>
+      </div>
+      <div class="mod">
+        <span class="tag">Aba 3</span>
+        <h3>Cleaning</h3>
+        <ul>
+          <li>O usuário marca o que quer limpar e vê quanto espaço cada item libera.</li>
+          <li>Temporários, Lixeira, cache do Windows Update, Prefetch, cache de navegadores, miniaturas, relatórios de erro, logs antigos e <code>Windows.old</code>.</li>
+          <li>OneDrive e Google Drive: deixa os arquivos já sincronizados como "somente online".</li>
+          <li>Excluir outros usuários: remove conta e perfil, exceto o usuário logado, o <code>suporte.admin</code> e as contas internas do Windows. Pede confirmação antes.</li>
+        </ul>
+      </div>
+      <div class="mod">
+        <span class="tag">Aba 4</span>
+        <h3>Install Program</h3>
+        <ul>
+          <li><b>Microsoft 365:</b> instalador incluído no ManagerIA. Instala sem perguntas.</li>
+          <li><b>Adobe Acrobat Reader (gratuito):</b> baixado do site oficial da Adobe na hora.</li>
+          <li>Programas que já estão na máquina aparecem como "Já instalado", com a versão, e não podem ser marcados.</li>
+          <li>Instala um programa por vez e só passa para o próximo quando o anterior termina.</li>
+        </ul>
+      </div>
+      <div class="mod">
+        <span class="tag">Aba 5</span>
+        <h3>Update</h3>
+        <ul>
+          <li>Procura atualizações no Windows Update e lista o que encontrou.</li>
+          <li>Se houver atualizações, mostra o botão para atualizar. Se não houver, mostra "Windows atualizado".</li>
+          <li><b>Drivers:</b> procura drivers mais novos no Windows Update (áudio, vídeo, rede, Bluetooth, chipset etc.), lista os dispositivos com erro no Gerenciador de Dispositivos e mostra as telas azuis e travamentos dos últimos 30 dias com o driver que causou. A equipe marca o que quer corrigir e o programa instala um por vez.</li>
+          <li>Mostra a edição do Windows. Se já for Pro, informa que está ok.</li>
+          <li>Se não for Pro, oferece atualizar: confere as edições disponíveis (DISM), liga os serviços LicenseManager e Windows Update e aplica a chave da edição Pro com <code>changepk</code>. A máquina reinicia no final.</li>
+        </ul>
+      </div>
+      <div class="mod">
+        <span class="tag">Aba 6</span>
+        <h3>Create User Admin</h3>
+        <ul>
+          <li>Cria o usuário <code>suporte.admin</code> com a senha informada pelo técnico.</li>
+          <li>Adiciona ao grupo de administradores em qualquer idioma do Windows.</li>
+          <li>Deixa a senha sem expirar, do Windows 7 ao 11.</li>
+          <li>Se o usuário já existir, só confere o grupo e a expiração.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>Como será entregue</h3>
+      <ul>
+        <li>Um único arquivo <code>ManagerIA.exe</code>, feito em C# (.NET), sem instalação.</li>
+        <li>Abre pedindo permissão de administrador, porque a limpeza e a criação de usuário exigem.</li>
+        <li>Funciona do Windows 7 ao Windows 11, em português ou inglês.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="demo">
+    <h2>Interface de teste</h2>
+    <p class="demo-note">Clique nas abas e nos botões. Tudo é simulado com dados de exemplo.</p>
+
+    <div class="win" role="application" aria-label="Simulação do ManagerIA">
+      <div class="titlebar">
+        <span class="name"><span class="logo">MK</span>ManagerIA · Administrador</span>
+        <span class="wbtns" aria-hidden="true"><span>–</span><span>□</span><span>×</span></span>
+      </div>
+      <div class="app">
+        <nav class="side" role="tablist" aria-label="Seções">
+          <button role="tab" aria-selected="true" data-tab="info" id="tab-info">Informações</button>
+          <button role="tab" aria-selected="false" data-tab="check" id="tab-check">Check All</button>
+          <button role="tab" aria-selected="false" data-tab="clean" id="tab-clean">Cleaning</button>
+          <button role="tab" aria-selected="false" data-tab="install" id="tab-install">Install Program</button>
+          <button role="tab" aria-selected="false" data-tab="update" id="tab-update">Update</button>
+          <button role="tab" aria-selected="false" data-tab="admin" id="tab-admin">Create User Admin</button>
+          <div class="host">Máquina: CLIENTE-PC07<br>Usuário: joao.silva<br>Windows 11 Pro 23H2</div>
+        </nav>
+
+        <!-- INFORMAÇÕES -->
+        <section class="pane" data-pane="info">
+          <div class="pane-head"><h2>Informações da máquina</h2><button class="btn" id="btn-refresh">Atualizar</button></div>
+          <div class="grid2">
+            <div class="card" style="grid-column:1/-1">
+              <h3>Usuário <span class="pill ok">Conta Microsoft conectada</span></h3>
+              <dl class="kv">
+                <dt>Usuário do Windows</dt><dd>joao.silva</dd>
+                <dt>Conta Microsoft / Microsoft 365</dt><dd>joao.silva@clienteexemplo.com.br</dd>
+                <dt>Tipo de conta</dt><dd>Microsoft Entra ID (corporativa)</dd>
+                <dt>Windows</dt><dd>Windows 11 Pro 23H2</dd>
+              </dl>
+            </div>
+            <div class="card">
+              <h3>CPU <span class="pill">Lançado em 2022</span></h3>
+              <dl class="kv">
+                <dt>Modelo</dt><dd>Intel Core i5-12400 (12ª geração)</dd>
+                <dt>Núcleos / threads</dt><dd>6 / 12</dd>
+                <dt>Frequência</dt><dd>2,50 GHz (até 4,40 GHz)</dd>
+              </dl>
+            </div>
+            <div class="card">
+              <h3>Placa-mãe</h3>
+              <dl class="kv">
+                <dt>Fabricante</dt><dd>ASUSTeK COMPUTER INC.</dd>
+                <dt>Modelo</dt><dd>PRIME B660M-A D4</dd>
+                <dt>BIOS</dt><dd>1620 (2023)</dd>
+              </dl>
+            </div>
+            <div class="card">
+              <h3>Memória RAM <span class="pill warn">72% em uso</span></h3>
+              <dl class="kv">
+                <dt>Total</dt><dd>16 GB</dd>
+                <dt>Em uso</dt><dd>11,5 GB</dd>
+                <dt>Velocidade</dt><dd>3200 MHz (DDR4)</dd>
+                <dt>Slots</dt><dd>2 em uso de 4</dd>
+              </dl>
+              <div class="meter hi"><span style="width:72%"></span></div>
+              <div class="slots" aria-label="Slots de memória">
+                <div class="slot on">8 GB</div><div class="slot">vazio</div><div class="slot on">8 GB</div><div class="slot">vazio</div>
+              </div>
+            </div>
+            <div class="card">
+              <h3>Armazenamento</h3>
+              <dl class="kv">
+                <dt>Disco</dt><dd>Kingston NV2 500GB (NVMe)</dd>
+                <dt>C: total</dt><dd>465 GB</dd>
+                <dt>C: livre</dt><dd>38 GB</dd>
+              </dl>
+              <div class="meter hi"><span style="width:92%"></span></div>
+              <dl class="kv">
+                <dt>Disco</dt><dd>Seagate ST1000DM010 (HD)</dd>
+                <dt>D: total</dt><dd>931 GB</dd>
+                <dt>D: livre</dt><dd>612 GB</dd>
+              </dl>
+              <div class="meter"><span style="width:34%"></span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHECK ALL -->
+        <section class="pane" data-pane="check" hidden>
+          <div class="pane-head">
+            <h2>Check All</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select class="btn" id="drive" aria-label="Unidade"><option>C: (465 GB)</option><option>D: (931 GB)</option></select>
+              <button class="btn primary" id="btn-scan">Verificar disco</button>
+            </div>
+          </div>
+          <div class="progress"><span id="scan-prog"></span></div>
+          <p class="scan" id="scan-status">Clique em Verificar disco para começar. O resultado de exemplo já está abaixo.</p>
+          <div class="seg" role="group" aria-label="Ordem">
+            <button aria-pressed="true" data-order="desc" id="ord-desc">Mais ocupam</button>
+            <button aria-pressed="false" data-order="asc" id="ord-asc">Menos ocupam</button>
+          </div>
+          <div class="bars" id="bars"></div>
+        </section>
+
+        <!-- CLEANING -->
+        <section class="pane" data-pane="clean" hidden>
+          <div class="pane-head"><h2>Cleaning</h2><button class="btn" id="btn-all">Marcar recomendados</button></div>
+          <div class="opts" id="opts"></div>
+          <h3>Excluir outros usuários</h3>
+          <div class="users" id="users"></div>
+          <div class="sumbar">
+            <span>Espaço a liberar: <strong id="total">0 GB</strong></span>
+            <button class="btn primary" id="btn-clean">Limpar selecionados</button>
+          </div>
+          <div class="confirm" id="confirm" hidden>
+            <p id="confirm-text"></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn danger" id="btn-confirm">Confirmar exclusão</button>
+              <button class="btn" id="btn-cancel">Cancelar</button>
+            </div>
+          </div>
+          <div class="log" id="clean-log" hidden></div>
+        </section>
+
+        <!-- INSTALL -->
+        <section class="pane" data-pane="install" hidden>
+          <div class="pane-head">
+            <h2>Install Program</h2>
+          </div>
+          <p class="scan">Marque o que deseja instalar. Os programas são instalados um por vez, na ordem da lista.</p>
+          <div class="opts" id="inst"></div>
+          <div class="sumbar">
+            <span id="inst-count">Nenhum selecionado</span>
+            <button class="btn primary" id="btn-install">Instalar selecionados</button>
+          </div>
+          <div class="log" id="inst-log" hidden></div>
+        </section>
+
+        <!-- UPDATE -->
+        <section class="pane" data-pane="update" hidden>
+          <div class="pane-head"><h2>Update</h2>
+            <div class="seg" role="group" aria-label="Simulação">
+              <button aria-pressed="true" id="sim-upd">Simular: com atualizações</button>
+              <button aria-pressed="false" id="sim-home">Simular: Windows Home</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Windows Update <span class="pill" id="wu-pill">Não verificado</span></h3>
+            <p class="scan" id="wu-text">Clique em Verificar atualizações para procurar no Windows Update.</p>
+            <div class="opts" id="wu-list" hidden></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" id="btn-wu-check">Verificar atualizações</button>
+              <button class="btn primary" id="btn-wu-install" hidden>Atualizar agora</button>
+            </div>
+            <div class="log" id="wu-log" hidden></div>
+          </div>
+          <div class="card">
+            <h3>Drivers <span class="pill" id="dr-pill">Não verificado</span></h3>
+            <p class="scan" id="dr-text">Verifica drivers desatualizados, dispositivos com erro e travamentos recentes causados por drivers.</p>
+            <div class="opts" id="dr-list" hidden></div>
+            <div class="log" id="dr-crash" hidden></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" id="btn-dr-check">Verificar drivers</button>
+              <button class="btn primary" id="btn-dr-fix" hidden>Atualizar e corrigir selecionados</button>
+            </div>
+            <div class="log" id="dr-log" hidden></div>
+          </div>
+          <div class="card">
+            <h3>Edição do Windows <span class="pill" id="ed-pill"></span></h3>
+            <p class="scan" id="ed-text"></p>
+            <div><button class="btn primary" id="btn-pro" hidden>Atualizar para Windows Pro</button></div>
+            <div class="confirm" id="pro-confirm" hidden>
+              <p>A máquina vai mudar de Windows Home para Pro e precisará reiniciar no final. Salve os arquivos abertos antes de continuar.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn primary" id="btn-pro-ok">Continuar</button>
+                <button class="btn" id="btn-pro-cancel">Cancelar</button>
+              </div>
+            </div>
+            <div class="log" id="pro-log" hidden></div>
+          </div>
+        </section>
+
+        <!-- ADMIN -->
+        <section class="pane" data-pane="admin" hidden>
+          <div class="pane-head"><h2>Create User Admin</h2></div>
+          <div class="card">
+            <dl class="kv">
+              <dt>Usuário</dt><dd>suporte.admin</dd>
+              <dt>Senha</dt><dd>informada na hora (oculta)</dd>
+              <dt>Grupo</dt><dd>Administradores</dd>
+              <dt>Senha expira</dt><dd>Nunca</dd>
+              <dt>Situação atual</dt><dd id="adm-state"><span class="pill">Não existe nesta máquina</span></dd>
+            </dl>
+          </div>
+          <div><button class="btn primary" id="btn-admin">Criar usuário admin</button></div>
+          <div class="log" id="adm-log" hidden></div>
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// abas
+const tabs=[...document.querySelectorAll('nav.side [role=tab]')];
+function show(name){
+  tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===name));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==name);
+}
+tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.tab)));
+document.getElementById('btn-refresh').addEventListener('click',e=>{e.target.textContent='Atualizado agora';setTimeout(()=>e.target.textContent='Atualizar',1500)});
+
+// check all
+const folders=[
+ ['C:\\Users\\joao.silva\\OneDrive',142.3],['C:\\Windows',38.6],['C:\\Program Files',29.4],
+ ['C:\\Users\\joao.silva\\Downloads',24.8],['C:\\Users\\maria.antiga',21.7],['C:\\pagefile.sys',16.0],
+ ['C:\\Program Files (x86)',14.2],['C:\\Users\\joao.silva\\AppData',12.9],['C:\\hiberfil.sys',6.4],
+ ['C:\\ProgramData',5.1],['C:\\Windows.old',4.8],['C:\\Users\\Public',0.6],['C:\\Recovery',0.4],['C:\\PerfLogs',0.01]
+];
+let order='desc';
+function fmt(g){return g>=1?g.toLocaleString('pt-BR',{maximumFractionDigits:1})+' GB':Math.round(g*1024)+' MB'}
+function renderBars(){
+  const list=[...folders].sort((a,b)=>order==='desc'?b[1]-a[1]:a[1]-b[1]).slice(0,10);
+  const max=Math.max(...folders.map(f=>f[1]));
+  document.getElementById('bars').innerHTML=list.map(([n,g],i)=>
+   `<div class="bar"><span class="lbl" title="${n}">${n}</span><div class="track"><div class="fill" style="width:${Math.max(.5,g/max*100)}%;background:${i<3&&order==='desc'?'var(--accent)':'var(--bar2)'}"></div></div><span class="sz">${fmt(g)}</span></div>`).join('');
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  order=b.dataset.order;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderBars();
+}));
+document.getElementById('btn-scan').addEventListener('click',e=>{
+  const btn=e.target,prog=document.getElementById('scan-prog'),st=document.getElementById('scan-status');
+  btn.disabled=true;let p=0;
+  const paths=['C:\\Windows\\System32','C:\\Program Files','C:\\Users\\joao.silva\\OneDrive','C:\\Users\\maria.antiga','C:\\ProgramData'];
+  const iv=setInterval(()=>{p+=7;prog.style.width=Math.min(p,100)+'%';
+    st.textContent='Verificando '+paths[Math.floor(p/21)%paths.length]+'…';
+    if(p>=100){clearInterval(iv);btn.disabled=false;st.textContent='Verificação concluída: 427 GB em 318.442 arquivos (exemplo).';renderBars();}
+  },90);
+});
+renderBars();
+
+// cleaning
+const opts=[
+ ['tmpu','Temporários do usuário','%TEMP%',2.4,true],
+ ['tmpw','Temporários do Windows','C:\\Windows\\Temp',0.9,true],
+ ['bin','Lixeira','Todas as unidades',3.1,true],
+ ['wu','Cache do Windows Update','SoftwareDistribution\\Download',4.2,true],
+ ['pf','Prefetch','C:\\Windows\\Prefetch',0.1,true],
+ ['br','Cache de navegadores','Chrome, Edge e Firefox. Não apaga senhas nem histórico',1.7,true],
+ ['th','Miniaturas','Cache de thumbnails do Explorer',0.4,true],
+ ['wer','Relatórios de erro','Windows Error Reporting',0.6,true],
+ ['log','Logs antigos','Logs do Windows com mais de 30 dias',0.3,true],
+ ['old','Instalação anterior do Windows','Windows.old. Remove a opção de voltar à versão anterior',4.8,false,true],
+ ['cloud','Arquivos da nuvem (OneDrive / Google Drive)','Deixa arquivos sincronizados como "somente online". Nada é apagado da nuvem',96.5,false]
+];
+const users=[
+ ['joao.silva','Usuário logado',null,'locked'],
+ ['suporte.admin','Suporte Manager IA',null,'locked'],
+ ['Administrador','Conta interna do Windows',null,'locked'],
+ ['maria.antiga','Conta local',21.7],
+ ['estagiario','Conta local',3.2],
+ ['AzureAD\\pedro.costa','Conta do Microsoft 365 (só o perfil)',8.9]
+];
+const optsEl=document.getElementById('opts');
+optsEl.innerHTML=opts.map(([id,n,d,g,rec,caution])=>`<label class="opt${caution?' caution':''}"><input type="checkbox" id="o-${id}" data-g="${g}" data-rec="${rec}"><span><b>${n}</b><br><span class="d">${d}</span></span><span class="s">${fmt(g)}</span></label>`).join('');
+document.getElementById('users').innerHTML=users.map(([u,t,g,l])=>l
+ ?`<div class="urow locked"><input type="checkbox" disabled aria-label="${u} protegido"><span><b>${u}</b> · ${t}</span><span class="sz2"></span><span class="pill">Protegido</span></div>`
+ :`<label class="urow"><input type="checkbox" id="u-${u.replace(/\W/g,'')}" data-g="${g}" data-user="${u}"><span><b>${u}</b> · ${t}</span><span class="sz2 pill">${fmt(g)}</span><span class="pill warn">Excluir</span></label>`).join('');
+function boxes(){return [...document.querySelectorAll('#opts input,#users input:not([disabled])')]}
+function total(){const t=boxes().filter(b=>b.checked).reduce((s,b)=>s+ +b.dataset.g,0);document.getElementById('total').textContent=fmt(t);return t}
+boxes().forEach(b=>b.addEventListener('change',total));
+document.getElementById('btn-all').addEventListener('click',()=>{document.querySelectorAll('#opts input').forEach(b=>b.checked=b.dataset.rec==='true');total()});
+const conf=document.getElementById('confirm'),log=document.getElementById('clean-log');
+document.getElementById('btn-clean').addEventListener('click',()=>{
+  const sel=boxes().filter(b=>b.checked);
+  if(!sel.length){log.hidden=false;log.textContent='Nada selecionado. Marque pelo menos um item.';return}
+  const us=sel.filter(b=>b.dataset.user).map(b=>b.dataset.user);
+  if(us.length){conf.hidden=false;document.getElementById('confirm-text').textContent=`Os usuários ${us.join(', ')} e seus perfis serão excluídos desta máquina. Essa ação não pode ser desfeita.`;}
+  else run();
+});
+document.getElementById('btn-cancel').addEventListener('click',()=>conf.hidden=true);
+document.getElementById('btn-confirm').addEventListener('click',()=>{conf.hidden=true;run()});
+function run(){
+  const sel=boxes().filter(b=>b.checked);log.hidden=false;log.textContent='';
+  let i=0;const t=total();
+  const iv=setInterval(()=>{
+    if(i<sel.length){const b=sel[i];const name=b.dataset.user?'Usuário '+b.dataset.user+' excluído':b.closest('label').querySelector('b').textContent;
+      log.textContent+=`✓ ${name} (${fmt(+b.dataset.g)})\n`;i++}
+    else{clearInterval(iv);log.innerHTML+=`<span class="ok-t">Concluído. ${fmt(t)} liberados (simulação).</span>`}
+  },250);
+}
+total();
+
+// install
+const inst=[
+ ['m365','Microsoft 365','Incluído no ManagerIA · instalação automática, baixa o Office da Microsoft','Automático'],
+ ['adobe','Adobe Acrobat Reader (gratuito)','Baixado do site da Adobe na hora da instalação','Automático','2024.004 · instalado em 12/03/2025']
+];
+function renderInst(){
+  document.getElementById('inst').innerHTML=inst.map(([id,n,d,m,done])=>done
+   ?`<div class="opt" style="background:var(--surface-2)"><input type="checkbox" disabled aria-label="${n} já instalado"><span><b>${n}</b><br><span class="d">Versão ${done}</span></span><span class="pill ok">Já instalado</span></div>`
+   :`<label class="opt"><input type="checkbox" id="i-${id}" data-name="${n}" data-mode="${m}"><span><b>${n}</b><br><span class="d">${d}</span></span><span class="pill${m==='Interativo'?' warn':''}">${m}</span></label>`).join('');
+  document.querySelectorAll('#inst input').forEach(b=>b.addEventListener('change',cnt));cnt();
+}
+function cnt(){const n=document.querySelectorAll('#inst input:checked').length;document.getElementById('inst-count').textContent=n?`${n} selecionado${n>1?'s':''}`:'Nenhum selecionado'}
+document.getElementById('btn-install').addEventListener('click',e=>{
+  const sel=[...document.querySelectorAll('#inst input:checked')],l=document.getElementById('inst-log');l.hidden=false;
+  if(!sel.length){l.textContent='Nada selecionado. Marque pelo menos um programa.';return}
+  e.target.disabled=true;l.textContent='';let i=0;
+  const next=()=>{
+    if(i>=sel.length){l.innerHTML+='<span class="ok-t">Todas as instalações terminaram (simulação).</span>';e.target.disabled=false;return}
+    const b=sel[i++],k=`[${i}/${sel.length}] `;
+    l.textContent+=k+'Instalando '+b.dataset.name+'…\n';
+    if(b.dataset.mode==='Interativo')setTimeout(()=>{l.textContent+='      Aguardando a janela do instalador…\n';setTimeout(()=>{l.textContent+='      ✓ '+b.dataset.name+' instalado\n';next()},1400)},500);
+    else setTimeout(()=>{l.textContent+='      ✓ '+b.dataset.name+' instalado\n';next()},1100);
+  };next();
+});
+renderInst();
+
+// update
+let hasUpd=true,isHome=false;
+const $=id=>document.getElementById(id);
+const updList=[['Atualização cumulativa para Windows 11 23H2 (KB5046633)','612 MB'],['Atualização do .NET Framework 4.8.1 (KB5045934)','74 MB'],['Microsoft Defender – atualização de segurança (KB2267602)','38 MB']];
+function resetWU(){$('wu-pill').className='pill';$('wu-pill').textContent='Não verificado';$('wu-text').textContent='Clique em Verificar atualizações para procurar no Windows Update.';$('wu-list').hidden=true;$('btn-wu-install').hidden=true;$('wu-log').hidden=true;$('btn-wu-check').hidden=false}
+function renderEd(){
+  $('pro-log').hidden=true;$('pro-confirm').hidden=true;
+  if(isHome){$('ed-pill').className='pill warn';$('ed-pill').textContent='Windows 11 Home';$('ed-text').textContent='Esta máquina está com Windows Home. Você pode atualizar para Pro.';$('btn-pro').hidden=false}
+  else{$('ed-pill').className='pill ok';$('ed-pill').textContent='Windows 11 Pro';$('ed-text').textContent='O Windows já está na versão Pro.';$('btn-pro').hidden=true}
+}
+$('sim-upd').addEventListener('click',e=>{hasUpd=!hasUpd;e.target.setAttribute('aria-pressed',hasUpd);e.target.textContent=hasUpd?'Simular: com atualizações':'Simular: Windows atualizado';resetWU()});
+$('sim-home').addEventListener('click',e=>{isHome=!isHome;e.target.setAttribute('aria-pressed',isHome);e.target.textContent=isHome?'Simular: Windows Home':'Simular: Windows Pro';renderEd()});
+$('sim-home').textContent='Simular: Windows Pro';
+$('btn-wu-check').addEventListener('click',e=>{
+  e.target.disabled=true;$('wu-pill').textContent='Verificando…';$('wu-text').textContent='Procurando atualizações no Windows Update…';
+  setTimeout(()=>{e.target.disabled=false;
+    if(hasUpd){$('wu-pill').className='pill warn';$('wu-pill').textContent=updList.length+' disponíveis';$('wu-text').textContent='Foram encontradas atualizações para esta máquina.';
+      $('wu-list').hidden=false;$('wu-list').innerHTML=updList.map(([n,s])=>`<div class="opt"><span></span><span>${n}</span><span class="s">${s}</span></div>`).join('');
+      $('btn-wu-install').hidden=false;e.target.hidden=true}
+    else{$('wu-pill').className='pill ok';$('wu-pill').textContent='Windows atualizado';$('wu-text').textContent='Nenhuma atualização pendente. O Windows está atualizado.'}
+  },1400);
+});
+$('btn-wu-install').addEventListener('click',e=>{
+  e.target.disabled=true;const l=$('wu-log');l.hidden=false;l.textContent='';let i=0;
+  const iv=setInterval(()=>{
+    if(i<updList.length){l.textContent+=`[${i+1}/${updList.length}] Baixando e instalando ${updList[i][0]}… ok\n`;i++}
+    else{clearInterval(iv);l.innerHTML+='<span class="ok-t">Atualizações instaladas. Reinicie a máquina para concluir (simulação).</span>';$('wu-pill').className='pill ok';$('wu-pill').textContent='Reinício pendente';e.target.hidden=true;e.target.disabled=false;$('wu-list').hidden=true}
+  },700);
+});
+$('btn-pro').addEventListener('click',()=>{$('pro-confirm').hidden=false});
+$('btn-pro-cancel').addEventListener('click',()=>{$('pro-confirm').hidden=true});
+$('btn-pro-ok').addEventListener('click',()=>{
+  $('pro-confirm').hidden=true;$('btn-pro').disabled=true;const l=$('pro-log');l.hidden=false;l.textContent='';
+  const steps=['Verificando edições disponíveis (DISM)… Professional disponível','Ativando serviço LicenseManager… ok','Ativando serviço Windows Update (wuauserv)… ok','Aplicando chave da edição Pro (changepk)… ok','Reiniciando a máquina para concluir…'];
+  let i=0;const iv=setInterval(()=>{
+    if(i<steps.length){l.textContent+='› '+steps[i++]+'\n'}
+    else{clearInterval(iv);l.innerHTML+='<span class="ok-t">Após o reinício, a máquina estará com Windows 11 Pro (simulação).</span>';$('btn-pro').disabled=false}
+  },600);
+});
+renderEd();
+
+// drivers
+const drivers=[
+ ['Áudio','Realtek High Definition Audio','6.0.9235.1 (2021)','6.0.9600.1 (2024)','Atualização','warn'],
+ ['Vídeo','Intel UHD Graphics 730','30.0.101.1191 (2022)','31.0.101.5445 (2024)','Atualização','warn'],
+ ['Rede','Realtek PCIe GbE Family Controller','10.53 (2021)','10.68 (2024)','Atualização','warn'],
+ ['Bluetooth','Dispositivo Bluetooth genérico','—','Intel Wireless Bluetooth 23.60','Com erro (código 28: driver não instalado)','danger'],
+ ['Chipset','Intel Management Engine Interface','2251.4.2.0','2251.4.2.0','Em dia','ok']
+];
+$('btn-dr-check').addEventListener('click',e=>{
+  e.target.disabled=true;$('dr-pill').className='pill';$('dr-pill').textContent='Verificando…';$('dr-text').textContent='Lendo dispositivos e procurando drivers no Windows Update…';
+  setTimeout(()=>{
+    e.target.disabled=false;e.target.textContent='Verificar de novo';
+    const pend=drivers.filter(d=>d[5]!=='ok').length;
+    $('dr-pill').className='pill warn';$('dr-pill').textContent=pend+' com problema';
+    $('dr-text').textContent='Os itens com problema já vêm marcados.';
+    $('dr-list').hidden=false;
+    $('dr-list').innerHTML=drivers.map(([c,n,cur,nw,st,lv],i)=>lv==='ok'
+     ?`<div class="opt"><input type="checkbox" disabled aria-label="${n} em dia"><span><b>${c}:</b> ${n}<br><span class="d">Versão ${cur}</span></span><span class="pill ok">Em dia</span></div>`
+     :`<label class="opt"><input type="checkbox" checked data-dr="${i}"><span><b>${c}:</b> ${n}<br><span class="d">Atual: ${cur} → Nova: ${nw}</span></span><span class="pill" style="color:var(--${lv==='danger'?'danger':'warn'})">${st}</span></label>`).join('');
+    $('dr-crash').hidden=false;
+    $('dr-crash').textContent='Travamentos recentes (últimos 30 dias):\n• 18/11/2026 – Tela azul VIDEO_TDR_FAILURE, causada por igdkmd64.sys (driver de vídeo Intel)\n• 09/11/2026 – O driver de vídeo parou de responder e foi recuperado (2 vezes)\n→ Atualizar o driver de vídeo deve corrigir esses travamentos.';
+    $('btn-dr-fix').hidden=false;
+  },1600);
+});
+$('btn-dr-fix').addEventListener('click',e=>{
+  const sel=[...document.querySelectorAll('#dr-list input[data-dr]:checked')].map(b=>drivers[+b.dataset.dr]);const l=$('dr-log');l.hidden=false;
+  if(!sel.length){l.textContent='Nada selecionado.';return}
+  e.target.disabled=true;l.textContent='';let i=0;
+  const iv=setInterval(()=>{
+    if(i<sel.length){const d=sel[i++];l.textContent+=`[${i}/${sel.length}] ${d[0]}: instalando ${d[3]}… ok\n`}
+    else{clearInterval(iv);l.innerHTML+='<span class="ok-t">Drivers atualizados. Reinicie a máquina para concluir (simulação).</span>';$('dr-pill').className='pill ok';$('dr-pill').textContent='Reinício pendente';e.target.hidden=true;e.target.disabled=false;$('dr-list').hidden=true;$('dr-crash').hidden=true}
+  },700);
+});
+
+// admin
+document.getElementById('btn-admin').addEventListener('click',e=>{
+  const l=document.getElementById('adm-log');l.hidden=false;l.textContent='';e.target.disabled=true;
+  const steps=['Criando usuário suporte.admin… ok','Localizando grupo de administradores (S-1-5-32-544): "Administradores"','Adicionando suporte.admin ao grupo… ok','Definindo senha para nunca expirar… ok'];
+  let i=0;const iv=setInterval(()=>{
+    if(i<steps.length){l.textContent+='› '+steps[i++]+'\n'}
+    else{clearInterval(iv);l.innerHTML+='<span class="ok-t">Usuário admin criado (simulação).</span>';
+      document.getElementById('adm-state').innerHTML='<span class="pill ok">Criado · administrador · senha não expira</span>';
+      e.target.textContent='Conferir usuário';e.target.disabled=false}
+  },350);
+});
+</script>

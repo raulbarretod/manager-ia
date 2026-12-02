@@ -1,0 +1,19 @@
+# Programa compilado (gerar com build.ps1)
+bin/
+
+# Instaladores de terceiros: não podem ser redistribuídos aqui (licença de cada fabricante).
+# O build confere cada um pelo SHA-256 em resources/hashes.txt.
+instaladores-fora-do-build/
+resources/instaladores/
+resources/pawnio/*.exe
+resources/pawnio/*.bin
+
+# Perfis de usuário admin (criptografados, mas nunca vão para o repositório)
+*.dat
+*.dat.tmp
+
+# Prints originais e saídas de teste com dados reais da máquina de desenvolvimento.
+# Os prints publicados ficam em docs/prints, com os dados pessoais cobertos.
+prototipo/telas/
+prototipo/*.txt
+prototipo/relatorio-exemplo.html
